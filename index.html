@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Explorer — Mr Rommel's Class</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0e1a; --card:#111827; --card2:#1a2235; --border:#1e2d45;
+  --green:#10b981; --green2:#059669; --blue:#3b82f6; --violet:#7c3aed;
+  --coral:#f97316; --yellow:#fbbf24; --pink:#ec4899; --red:#ef4444; --teal:#0d9488;
+  --muted:#64748b; --text:#e2e8f0; --dim:#94a3b8; --ct:#a3e635;
+  --mono:'JetBrains Mono',monospace; --sans:'Space Grotesk',sans-serif; --display:'Syne',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--green),var(--blue),var(--violet));width:0%;z-index:1000;transition:width 0.4s ease}
+#site-header{position:fixed;top:3px;left:0;right:0;background:rgba(10,14,26,0.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:60px;z-index:999;flex-wrap:wrap;gap:10px}
+.header-logo{font-family:var(--display);font-size:1.1rem;color:var(--green);font-weight:800}
+.header-logo span{color:var(--text)}
+.header-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#level-badge{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:0.78rem}
+#level-icon{font-size:1rem}
+#level-text{font-family:var(--mono);font-weight:700;color:var(--yellow)}
+#score-display{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:0.78rem}
+#score-display .pts{font-family:var(--mono);font-size:1rem;color:var(--green);font-weight:700}
+.nav-dots{display:flex;gap:6px}
+.nav-dot{width:10px;height:10px;border-radius:50%;background:var(--border);transition:all 0.3s;cursor:pointer}
+.nav-dot.current{background:var(--green);transform:scale(1.4);box-shadow:0 0 10px var(--green)}
+.nav-dot.done{background:var(--green)}
+.score-flash{position:fixed;top:80px;right:1.5rem;z-index:1001;pointer-events:none}
+.score-pill{background:var(--green);color:#000;font-weight:700;font-size:0.95rem;padding:10px 24px;border-radius:999px;animation:popFade 2s ease forwards;display:inline-block;box-shadow:0 8px 24px rgba(16,185,129,0.4)}
+@keyframes popFade{0%{opacity:0;transform:translateY(20px) scale(0.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}40%{transform:translateY(0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+#hero{min-height:calc(100vh - 60px);display:flex;align-items:center;padding:80px 2rem 4rem;background:radial-gradient(ellipse 80% 60% at 50% 0%,#0d1f3c 0%,var(--bg) 70%);position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;max-width:1200px;margin:0 auto;width:100%;align-items:center}
+.hero-tag{display:inline-block;font-size:0.72rem;font-family:var(--mono);color:var(--green);border:1px solid var(--green);border-radius:4px;padding:3px 10px;letter-spacing:0.1em;margin-bottom:1.5rem;background:rgba(16,185,129,0.08)}
+.hero-title{font-family:var(--display);font-size:clamp(2.6rem,5.5vw,4.6rem);line-height:1.05;font-weight:800;margin-bottom:1rem}
+.hero-title em{color:var(--green);font-style:normal}
+.hero-sub{font-size:1.05rem;color:var(--dim);margin-bottom:2rem;max-width:480px}
+.hero-info{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--yellow);border-radius:8px;padding:0.9rem 1.1rem;margin-bottom:2rem;font-size:0.88rem;color:var(--dim)}
+.hero-info strong{color:var(--yellow)}
+.hero-cta{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:#000;font-weight:700;font-size:1rem;padding:14px 32px;border-radius:10px;text-decoration:none;transition:all 0.2s;cursor:pointer;border:none;box-shadow:0 6px 20px rgba(16,185,129,0.3)}
+.hero-cta:hover{background:var(--green2);transform:translateY(-2px);box-shadow:0 10px 30px rgba(16,185,129,0.4)}
+.hero-code-block{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;font-family:var(--mono);font-size:0.86rem;box-shadow:0 0 60px rgba(16,185,129,0.08)}
+.code-topbar{background:var(--card2);padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.dot{width:11px;height:11px;border-radius:50%}
+.dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+.code-file{font-size:0.72rem;color:var(--muted);margin-left:6px;font-family:var(--mono)}
+.hero-code{padding:1.5rem;line-height:2}
+.ck{color:#f472b6}.cs{color:#fbbf24}.cn{color:#60a5fa}.cc{color:#6b7280}.cf{color:var(--ct)}.cdef{color:#a78bfa}
+.lesson-section{padding:4.5rem 2rem;max-width:1000px;margin:0 auto;display:none}
+.lesson-section.active{display:block;animation:fadeIn 0.5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.section-badge{display:inline-flex;align-items:center;gap:8px;font-size:0.72rem;font-family:var(--mono);letter-spacing:0.12em;font-weight:700;padding:5px 14px;border-radius:6px;margin-bottom:1.2rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.8vw,2.6rem);font-weight:800;margin-bottom:0.5rem;line-height:1.15}
+.section-sub{color:var(--dim);font-size:1rem;margin-bottom:2.5rem;max-width:680px}
+.section-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.nav-btn{background:var(--card2);color:var(--text);border:1px solid var(--border);padding:12px 24px;border-radius:10px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:all 0.2s;font-size:0.92rem;display:inline-flex;align-items:center;gap:8px}
+.nav-btn:hover:not(:disabled){border-color:var(--green);color:var(--green);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:0.4;cursor:not-allowed}
+.nav-btn.primary{background:var(--green);color:#000;border-color:var(--green);font-weight:700}
+.nav-btn.primary:hover{background:var(--green2);border-color:var(--green2);color:#000}
+.section-status{font-size:0.85rem;color:var(--dim);font-family:var(--mono)}
+.concept-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.4rem;margin-bottom:1rem;transition:border-color 0.2s}
+.concept-card:hover{border-color:var(--green)}
+.concept-card h3{font-size:1rem;font-weight:600;margin-bottom:0.5rem}
+.concept-card p,.concept-card li{font-size:0.92rem;color:var(--dim)}
+.concept-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:640px){.concept-grid{grid-template-columns:1fr}.hero-grid{grid-template-columns:1fr;gap:2rem}}
+.analogy{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(59,130,246,0.05));border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:1.2rem 1.4rem;margin-bottom:1.5rem;display:flex;gap:12px;align-items:flex-start}
+.analogy-icon{font-size:1.6rem;flex-shrink:0}
+.analogy-text strong{color:var(--green);display:block;margin-bottom:0.2rem;font-size:0.95rem}
+.analogy-text{font-size:0.95rem;color:var(--text)}
+.code-display{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:1rem 0;font-family:var(--mono);font-size:0.88rem}
+.code-label{padding:8px 14px;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;border-bottom:1px solid var(--border)}
+.code-body{padding:1rem 1.2rem;line-height:1.8;white-space:pre-wrap}
+.challenge-box{background:var(--card2);border:1.5px dashed var(--coral);border-radius:12px;padding:1.5rem;margin-top:1.5rem;position:relative}
+.challenge-box h4{font-size:0.8rem;font-family:var(--mono);letter-spacing:0.1em;color:var(--coral);font-weight:700;margin-bottom:0.8rem;display:flex;align-items:center;gap:6px}
+.challenge-box h4::before{content:"⚡"}
+.challenge-question{font-size:0.95rem;margin-bottom:1rem}
+.code-challenge{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;font-family:var(--mono);font-size:0.88rem;color:var(--ct);line-height:1.8;margin-bottom:1rem;white-space:pre}
+.think-timer{display:flex;align-items:center;gap:12px;background:rgba(251,191,36,0.08);border:1px solid var(--yellow);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1rem}
+.timer-icon{font-size:1.4rem}
+.timer-text{flex:1;font-size:0.9rem;color:var(--yellow)}
+.timer-count{font-family:var(--mono);font-size:1.4rem;font-weight:700;color:var(--yellow);min-width:36px;text-align:center}
+.timer-skip{background:transparent;border:1px solid var(--yellow);color:var(--yellow);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-family:var(--sans)}
+.answer-zone{display:none}
+.answer-zone.show{display:block;animation:fadeIn 0.4s ease}
+.answer-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.answer-input{flex:1;min-width:200px;background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:var(--mono);font-size:0.9rem;resize:vertical;transition:border-color 0.2s;outline:none;min-height:44px}
+.answer-input:focus{border-color:var(--coral)}
+.answer-input.correct{border-color:var(--green);background:rgba(16,185,129,0.05)}
+.answer-input.wrong{border-color:var(--red);background:rgba(239,68,68,0.05)}
+.check-btn{background:var(--coral);color:white;font-weight:700;font-size:0.88rem;padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-family:var(--sans);transition:all 0.2s;white-space:nowrap}
+.check-btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.check-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.feedback-box{margin-top:0.9rem;padding:1rem 1.2rem;border-radius:8px;font-size:0.9rem;display:none;border-left:3px solid}
+.feedback-box.correct{background:rgba(16,185,129,0.08);border-color:var(--green);color:var(--green)}
+.feedback-box.wrong{background:rgba(239,68,68,0.06);border-color:var(--red);color:#fca5a5}
+.feedback-box.loading{background:rgba(59,130,246,0.06);border-color:var(--blue);color:var(--dim);display:block}
+.feedback-box .explain{color:var(--dim);font-size:0.85rem;margin-top:0.5rem;line-height:1.6}
+.type-values{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1.5rem;min-height:60px;padding:1rem;background:var(--card);border-radius:10px;border:1px dashed var(--border)}
+.type-chip{background:var(--card2);border:1.5px solid var(--border);font-family:var(--mono);font-size:0.88rem;padding:8px 16px;border-radius:8px;cursor:pointer;user-select:none;transition:all 0.2s;color:var(--ct)}
+.type-chip:hover:not(.placed){border-color:var(--yellow);color:var(--yellow);transform:scale(1.04)}
+.type-chip.selected{border-color:var(--yellow);background:rgba(251,191,36,0.1);box-shadow:0 0 0 2px var(--yellow)}
+.type-chip.placed{opacity:0.3;cursor:default;pointer-events:none}
+.type-buckets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.type-buckets{grid-template-columns:1fr 1fr}}
+.type-bucket{background:var(--card);border:2px dashed var(--border);border-radius:12px;padding:0.8rem;min-height:120px;cursor:pointer;transition:all 0.2s}
+.type-bucket:hover{border-color:var(--violet);background:rgba(124,58,237,0.04)}
+.type-bucket-label{font-family:var(--mono);font-size:0.78rem;font-weight:700;text-align:center;padding:5px 0;border-radius:6px;margin-bottom:0.6rem;letter-spacing:0.06em}
+.placed-chip{font-family:var(--mono);font-size:0.78rem;padding:4px 10px;border-radius:5px;margin:2px;display:inline-block}
+.placed-chip.ok{background:rgba(16,185,129,0.2);color:var(--green)}
+.placed-chip.bad{background:rgba(239,68,68,0.2);color:var(--red)}
+.game-result{margin-top:1rem;font-size:0.95rem;font-weight:600}
+.loop-visualiser{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.4rem;margin:1.5rem 0}
+.lv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px}
+.lv-title{font-size:0.95rem;font-weight:600;color:var(--blue)}
+.lv-controls{display:flex;gap:6px}
+.lv-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-family:var(--sans);transition:all 0.2s}
+.lv-btn:hover{border-color:var(--blue);color:var(--blue)}
+.lv-btn.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.lv-code{background:#0a0e1a;border-radius:8px;padding:1rem 1.2rem;font-family:var(--mono);font-size:0.9rem;line-height:1.9;margin-bottom:1rem}
+.lv-code .lv-line{display:block;padding:2px 8px;border-radius:4px;transition:all 0.3s}
+.lv-code .lv-line.active{background:rgba(59,130,246,0.2);box-shadow:inset 3px 0 0 var(--blue)}
+.lv-state{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.lv-state-box{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:0.8rem 1rem;text-align:center}
+.lv-state-label{font-size:0.7rem;color:var(--dim);letter-spacing:0.08em;font-family:var(--mono);margin-bottom:4px}
+.lv-state-value{font-family:var(--mono);font-size:1.5rem;font-weight:700;color:var(--yellow)}
+.lv-output{background:#0a0e1a;border:1px solid var(--border);border-radius:8px;padding:0.8rem 1rem;font-family:var(--mono);font-size:0.85rem;min-height:60px;color:var(--ct)}
+.lv-output-label{font-size:0.7rem;color:var(--dim);letter-spacing:0.08em;margin-bottom:6px;font-family:var(--mono)}
+.broken-code{background:var(--card2);border:1px solid var(--red);border-radius:12px;padding:1.4rem;margin:1.5rem 0}
+.broken-code h4{color:var(--red);font-size:0.85rem;font-family:var(--mono);letter-spacing:0.08em;margin-bottom:0.6rem;display:flex;align-items:center;gap:6px}
+.broken-code h4::before{content:"🐛"}
+.broken-code .hint{font-size:0.82rem;color:var(--yellow);font-style:italic;margin:0.6rem 0}
+.annotation{display:flex;gap:10px;align-items:flex-start;background:rgba(16,185,129,0.07);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.8rem 1rem;margin:0.8rem 0;font-size:0.9rem}
+.annotation.warn{background:rgba(249,115,22,0.07);border-color:var(--coral)}
+.annotation.info{background:rgba(59,130,246,0.07);border-color:var(--blue)}
+.annotation.teacher{background:rgba(236,72,153,0.07);border-color:var(--pink);display:none}
+body.teacher-mode .annotation.teacher{display:flex}
+.ann-icon{font-size:1.1rem;flex-shrink:0}
+.teacher-badge{display:none;position:fixed;bottom:20px;left:20px;background:var(--pink);color:white;padding:8px 16px;border-radius:8px;font-size:0.8rem;font-weight:700;z-index:998;box-shadow:0 6px 20px rgba(236,72,153,0.4)}
+body.teacher-mode .teacher-badge{display:block}
+.trace-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:0.86rem;margin:1rem 0}
+.trace-table th{background:var(--card2);padding:8px 10px;border:1px solid var(--border);color:var(--dim);font-size:0.78rem}
+.trace-table td{border:1px solid var(--border);padding:0}
+.trace-table td input{width:100%;padding:8px 10px;background:transparent;border:none;color:var(--ct);font-family:var(--mono);font-size:0.86rem;outline:none}
+.trace-table td input.correct{background:rgba(16,185,129,0.1);color:var(--green)}
+.trace-table td input.wrong{background:rgba(239,68,68,0.08);color:var(--red)}
+.trace-table td .static{padding:8px 10px;display:block;color:var(--text)}
+.confetti-piece{position:fixed;top:-10px;border-radius:2px;animation:confettiFall linear forwards;pointer-events:none;z-index:9999}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.level-up{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:10000;animation:fadeIn 0.3s ease}
+.level-up.show{display:flex}
+.level-up-card{background:var(--card);border:2px solid var(--yellow);border-radius:20px;padding:3rem 2.5rem;text-align:center;max-width:400px;box-shadow:0 0 80px rgba(251,191,36,0.5);animation:popIn 0.5s ease}
+@keyframes popIn{0%{transform:scale(0.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.level-up-icon{font-size:4rem;margin-bottom:1rem}
+.level-up-title{font-family:var(--display);font-size:1.6rem;font-weight:800;color:var(--yellow);margin-bottom:0.5rem}
+.level-up-name{font-family:var(--mono);font-size:1.4rem;color:var(--green);margin-bottom:1rem}
+.level-up-sub{color:var(--dim);margin-bottom:1.5rem}
+.level-up-btn{background:var(--yellow);color:#000;border:none;padding:12px 32px;border-radius:10px;font-weight:700;cursor:pointer;font-family:var(--sans);font-size:1rem}
+footer{text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.85rem}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<header id="site-header">
+  <div class="header-logo">Python<span> Explorer</span></div>
+  <div class="header-right">
+    <div class="nav-dots" id="nav-dots"></div>
+    <div id="level-badge">
+      <span id="level-icon">🌱</span>
+      <span id="level-text">Beginner</span>
+    </div>
+    <div id="score-display">
+      🏆 <span class="pts" id="score-num">0</span> pts
+    </div>
+  </div>
+</header>
+
+<div class="score-flash" id="score-flash"></div>
+<div class="teacher-badge">👨‍🏫 Teacher Mode ON</div>
+
+<div class="level-up" id="level-up-modal">
+  <div class="level-up-card">
+    <div class="level-up-icon" id="lu-icon">🚀</div>
+    <div class="level-up-title">LEVEL UP!</div>
+    <div class="level-up-name" id="lu-name">Coder</div>
+    <div class="level-up-sub" id="lu-sub">You're getting really good at this.</div>
+    <button class="level-up-btn" onclick="closeLevelUp()">Keep going →</button>
+  </div>
+</div>
+
+<section id="section-0" class="lesson-section active" data-section="0">
+  <div id="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-tag">YEAR 7 · MR ROMMEL · 1 HOUR LESSON</div>
+        <h1 class="hero-title">Intro to<br><em>Python</em></h1>
+        <p class="hero-sub">Variables, data types, and loops — explained simply, with games and challenges.</p>
+        <div class="hero-info">
+          <strong>👋 How this lesson works:</strong> Each section explains ONE big idea, then you try it. Mr Rommel will tell you when to move to the next section together.
+        </div>
+        <button class="hero-cta" onclick="nextSection()">Start Section 1 →</button>
+      </div>
+      <div class="hero-code-block">
+        <div class="code-topbar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="code-file">lesson.py</span>
+        </div>
+        <div class="hero-code">
+          <span class="ck">name</span> = <span class="cs">"Jordan"</span><br>
+          <span class="ck">age</span> = <span class="cn">12</span><br>
+          <span class="ck">is_student</span> = <span class="cn">True</span><br><br>
+          <span class="cc"># for loop — counts 5 times</span><br>
+          <span class="cdef">for</span> i <span class="cdef">in</span> <span class="cf">range</span>(<span class="cn">5</span>):<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="cf">print</span>(<span class="cs">"Hello"</span>, name)<br><br>
+          <span class="cc"># while loop — keeps going</span><br>
+          <span class="ck">score</span> = <span class="cn">0</span><br>
+          <span class="cdef">while</span> score &lt; <span class="cn">10</span>:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;score += <span class="cn">1</span><br>
+          <span class="cf">print</span>(<span class="cs">"Final:"</span>, score)
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="section-1" class="lesson-section" data-section="1">
+  <div class="section-badge" style="background:rgba(16,185,129,0.1);color:var(--green);border:1px solid var(--green)">SECTION 1 · DATA TYPES</div>
+  <h2 class="section-title">Variables &amp; Data Types</h2>
+  <p class="section-sub">Every value in Python has a type. The type decides what Python can do with it.</p>
+
+  <div class="analogy">
+    <span class="analogy-icon">📦</span>
+    <div class="analogy-text">
+      <strong>Think of it like this</strong>
+      A variable is a labelled box. The box has a name (like <code>age</code>) and holds something inside (like <code>12</code>). The TYPE of what's inside decides what you can do with it.
+    </div>
+  </div>
+
+  <div class="concept-grid">
+    <div class="concept-card" style="border-left:3px solid var(--green)">
+      <h3 style="color:var(--green);font-family:var(--mono)">str — String (text)</h3>
+      <p>Always inside quotes. "Hello" is text, even if it looks like a number ("7" is NOT the number 7).</p>
+    </div>
+    <div class="concept-card" style="border-left:3px solid var(--blue)">
+      <h3 style="color:var(--blue);font-family:var(--mono)">int — Integer</h3>
+      <p>Whole numbers — no decimal point. You can do real maths: + - * // %</p>
+    </div>
+    <div class="concept-card" style="border-left:3px solid #8b5cf6">
+      <h3 style="color:#8b5cf6;font-family:var(--mono)">float — Decimal number</h3>
+      <p>Numbers with a decimal point. 3.14, 1.5, 9.99. Division / always gives a float.</p>
+    </div>
+    <div class="concept-card" style="border-left:3px solid var(--yellow)">
+      <h3 style="color:var(--yellow);font-family:var(--mono)">bool — True or False</h3>
+      <p>Only two values: True or False. ALWAYS capital T and F. Used for decisions.</p>
+    </div>
+  </div>
+
+  <div class="annotation warn">
+    <span class="ann-icon">🔑</span>
+    <div><strong>The big rule:</strong> <code>"7"</code> in quotes is a string (text). <code>7</code> with no quotes is an integer (number). <code>"5" * 3 = "555"</code> but <code>5 * 3 = 15</code>.</div>
+  </div>
+
+  <div class="annotation teacher">
+    <span class="ann-icon">👨‍🏫</span>
+    <div><strong>Class discussion:</strong> Ask students — "Why does Python need to know the type? What if it didn't?" (Answer: it wouldn't know whether + means add or join.)</div>
+  </div>
+
+  <div class="concept-card" style="border-color:var(--violet);margin-top:1.5rem">
+    <h3 style="color:var(--violet);margin-bottom:0.3rem">🎮 Data Type Sorter Game</h3>
+    <p style="margin-bottom:1.2rem">Click a value, then click the correct bucket. Sort all 12 to earn 20 bonus points.</p>
+    <div class="type-values" id="type-chips"></div>
+    <div class="type-buckets">
+      <div class="type-bucket" onclick="placeToBucket('str')">
+        <div class="type-bucket-label" style="background:rgba(16,185,129,0.15);color:var(--green)">str</div>
+        <div id="bucket-str-items"></div>
+      </div>
+      <div class="type-bucket" onclick="placeToBucket('int')">
+        <div class="type-bucket-label" style="background:rgba(59,130,246,0.15);color:var(--blue)">int</div>
+        <div id="bucket-int-items"></div>
+      </div>
+      <div class="type-bucket" onclick="placeToBucket('float')">
+        <div class="type-bucket-label" style="background:rgba(139,92,246,0.15);color:#8b5cf6">float</div>
+        <div id="bucket-float-items"></div>
+      </div>
+      <div class="type-bucket" onclick="placeToBucket('bool')">
+        <div class="type-bucket-label" style="background:rgba(251,191,36,0.15);color:var(--yellow)">bool</div>
+        <div id="bucket-bool-items"></div>
+      </div>
+    </div>
+    <button class="check-btn" onclick="checkTypeGame()" style="margin-top:1rem;background:var(--violet)">Check My Sorting</button>
+    <div class="game-result" id="type-game-result"></div>
+  </div>
+
+  <div class="challenge-box" style="border-color:var(--yellow);margin-top:2rem">
+    <h4 style="color:var(--yellow)">YOUR TURN — The Boolean Surprise</h4>
+    <p class="challenge-question">This one tricks most people. <strong>Predict on paper FIRST.</strong> Answer box appears after 10 seconds.</p>
+    <div class="code-challenge">a = True
+b = False
+print(a + a)
+print(a + b)
+print(True * 5)
+print(False * 5)
+print(True + True + True)</div>
+
+    <div class="think-timer" id="tt-bool1">
+      <span class="timer-icon">⏱️</span>
+      <span class="timer-text">Predict on paper first. Answer box in:</span>
+      <span class="timer-count" id="tc-bool1">10</span>
+      <button class="timer-skip" onclick="skipTimer('bool1')">Skip</button>
+    </div>
+
+    <div class="answer-zone" id="az-bool1">
+      <p style="font-size:0.85rem;color:var(--dim);margin-bottom:0.6rem">Now type your prediction — one output per line:</p>
+      <div class="answer-row">
+        <textarea class="answer-input" id="ans-bool1" placeholder="5 outputs, one per line..." rows="5"></textarea>
+        <button class="check-btn" onclick="checkWithAI('ans-bool1','fb-bool1','a = True\nb = False\nprint(a + a)\nprint(a + b)\nprint(True * 5)\nprint(False * 5)\nprint(True + True + True)','2\n1\n5\n0\n3')" style="background:var(--yellow);color:#000">Check</button>
+      </div>
+      <div class="feedback-box" id="fb-bool1"></div>
+    </div>
+  </div>
+
+  <div class="annotation teacher" style="margin-top:1rem">
+    <span class="ann-icon">👨‍🏫</span>
+    <div><strong>Teacher reveal:</strong> True is secretly 1 and False is secretly 0 in Python. That's why <code>True + True = 2</code>. Python's bool is built on top of int.</div>
+  </div>
+
+  <div class="section-nav">
+    <button class="nav-btn" onclick="prevSection()">← Back</button>
+    <span class="section-status">Section 1 of 5</span>
+    <button class="nav-btn primary" onclick="nextSection()">Next: for Loops →</button>
+  </div>
+</section>
+
+<section id="section-2" class="lesson-section" data-section="2">
+  <div class="section-badge" style="background:rgba(59,130,246,0.1);color:var(--blue);border:1px solid var(--blue)">SECTION 2 · FOR LOOPS</div>
+  <h2 class="section-title">for Loops &amp; range()</h2>
+  <p class="section-sub">A for loop repeats code a set number of times. Use it when you KNOW how many.</p>
+
+  <div class="analogy">
+    <span class="analogy-icon">🍱</span>
+    <div class="analogy-text">
+      <strong>Think of a lunchbox</strong>
+      You decide HOW MANY sandwiches before you start. A for loop is the same — you tell Python the count, and it does the repeating for you. Without a loop, you'd write the same line 100 times.
+    </div>
+  </div>
+
+  <div class="loop-visualiser">
+    <div class="lv-header">
+      <div class="lv-title">🎬 Watch the loop run — step by step</div>
+      <div class="lv-controls">
+        <button class="lv-btn" onclick="resetLV()">↻ Reset</button>
+        <button class="lv-btn primary" onclick="stepLV()">Step ▶</button>
+        <button class="lv-btn" onclick="autoLV()" id="lv-auto-btn">Auto play</button>
+      </div>
+    </div>
+    <div class="lv-code">
+      <span class="lv-line" id="lv-l1"><span class="cdef">for</span> i <span class="cdef">in</span> <span class="cf">range</span>(<span class="cn">5</span>):</span>
+      <span class="lv-line" id="lv-l2">    <span class="cf">print</span>(i)</span>
+    </div>
+    <div class="lv-state">
+      <div class="lv-state-box">
+        <div class="lv-state-label">Variable i</div>
+        <div class="lv-state-value" id="lv-i">—</div>
+      </div>
+      <div class="lv-state-box">
+        <div class="lv-state-label">Round</div>
+        <div class="lv-state-value" id="lv-round">0 / 5</div>
+      </div>
+    </div>
+    <div>
+      <div class="lv-output-label">>>> Output</div>
+      <div class="lv-output" id="lv-output"></div>
+    </div>
+  </div>
+
+  <div class="concept-card">
+    <h3 style="margin-bottom:0.8rem">range() — the 4 ways to use it</h3>
+    <div class="code-display">
+      <div class="code-body" style="font-size:0.85rem">
+        <span class="cf">range</span>(<span class="cn">6</span>)<span class="cc">          → 0 1 2 3 4 5</span>     <span class="cc"># one number = stop. Starts at 0.</span><br>
+        <span class="cf">range</span>(<span class="cn">2</span>, <span class="cn">6</span>)<span class="cc">       → 2 3 4 5</span>         <span class="cc"># two = start, stop</span><br>
+        <span class="cf">range</span>(<span class="cn">10</span>, <span class="cn">20</span>, <span class="cn">2</span>)<span class="cc">  → 10 12 14 16 18</span>  <span class="cc"># step of 2 — every other</span><br>
+        <span class="cf">range</span>(<span class="cn">10</span>, <span class="cn">0</span>, <span class="cn">-1</span>)<span class="cc">  → 10 9 8 ... 1</span>    <span class="cc"># negative step = count DOWN</span>
+      </div>
+    </div>
+    <div class="annotation info">
+      <span class="ann-icon">🔑</span>
+      <div><strong>Golden rule:</strong> range() ALWAYS stops BEFORE the stop number. range(6) gives 0–5, never 6.</div>
+    </div>
+  </div>
+
+  <div class="annotation teacher">
+    <span class="ann-icon">👨‍🏫</span>
+    <div><strong>Discussion prompt:</strong> "If I wrote range(2, 10, 3), what numbers would I get?" (Answer: 2, 5, 8 — start at 2, step by 3, stop before 10.)</div>
+  </div>
+
+  <div class="challenge-box">
+    <h4>YOUR TURN — Predict the output</h4>
+    <p class="challenge-question">What does this print? <strong>Predict on paper first.</strong></p>
+    <div class="code-challenge">for x in range(2, 8):
+    print(x)</div>
+
+    <div class="think-timer" id="tt-for1">
+      <span class="timer-icon">⏱️</span>
+      <span class="timer-text">Think first. Answer box in:</span>
+      <span class="timer-count" id="tc-for1">10</span>
+      <button class="timer-skip" onclick="skipTimer('for1')">Skip</button>
+    </div>
+
+    <div class="answer-zone" id="az-for1">
+      <div class="answer-row">
+        <textarea class="answer-input" id="ans-for1" placeholder="Write all numbers, one per line..." rows="6"></textarea>
+        <button class="check-btn" onclick="checkWithAI('ans-for1','fb-for1','for x in range(2, 8):\n    print(x)','2\n3\n4\n5\n6\n7')">Check</button>
+      </div>
+      <div class="feedback-box" id="fb-for1"></div>
+    </div>
+  </div>
+
+  <div class="broken-code">
+    <h4>BROKEN CODE — Find and fix the mistake</h4>
+    <p style="font-size:0.92rem;margin-bottom:0.5rem">This code should print 0 1 2 3 4 but doesn't work. What's wrong?</p>
+    <div class="code-display">
+      <div class="code-body" style="color:#fca5a5">
+        <span class="cdef">for</span> i <span class="cdef">in</span> <span class="cf">range</span>(<span class="cn">5</span>)<br>
+        <span class="cf">print</span>(i)
+      </div>
+    </div>
+    <p class="hint">💡 Hint: there are TWO mistakes. One missing punctuation, one missing whitespace.</p>
+    <div class="answer-row" style="margin-top:0.8rem">
+      <textarea class="answer-input" id="ans-broken1" placeholder="What are the two mistakes and how do you fix them?" rows="2"></textarea>
+      <button class="check-btn" onclick="checkBroken('ans-broken1','fb-broken1','missing colon : after range(5) and missing 4-space indent before print(i)')">Check</button>
+    </div>
+    <div class="feedback-box" id="fb-broken1"></div>
+  </div>
+
+  <div class="section-nav">
+    <button class="nav-btn" onclick="prevSection()">← Back</button>
+    <span class="section-status">Section 2 of 5</span>
+    <button class="nav-btn primary" onclick="nextSection()">Next: while Loops →</button>
+  </div>
+</section>
+
+<section id="section-3" class="lesson-section" data-section="3">
+  <div class="section-badge" style="background:rgba(13,148,136,0.1);color:var(--teal);border:1px solid var(--teal)">SECTION 3 · WHILE LOOPS</div>
+  <h2 class="section-title">while Loops</h2>
+  <p class="section-sub">A while loop keeps repeating WHILE a condition is True. Use it when you DON'T know how many times.</p>
+
+  <div class="analogy">
+    <span class="analogy-icon">🍬</span>
+    <div class="analogy-text">
+      <strong>Think of eating sweets</strong>
+      You keep eating WHILE there are sweets left in the bag. You don't know how many — you stop when the bag is empty. That's exactly how while loops work.
+    </div>
+  </div>
+
+  <div class="concept-grid">
+    <div class="concept-card" style="border-left:3px solid var(--blue)">
+      <h3 style="color:var(--blue)">for loop</h3>
+      <p>Use when you <strong>KNOW</strong> how many times.<br>"Print 5 times." "Go through this list."</p>
+    </div>
+    <div class="concept-card" style="border-left:3px solid var(--teal)">
+      <h3 style="color:var(--teal)">while loop</h3>
+      <p>Use when you <strong>DON'T KNOW</strong> how many times.<br>"Keep asking until user types quit."</p>
+    </div>
+  </div>
+
+  <div class="code-display" style="margin-top:1.5rem">
+    <div class="code-label" style="background:rgba(13,148,136,0.1);color:var(--teal)">while loop anatomy — every part matters</div>
+    <div class="code-body">
+      <span class="ck">i</span> = <span class="cn">0</span>           <span class="cc"># 1. start value</span><br>
+      <span class="cdef">while</span> i &lt; <span class="cn">5</span>:    <span class="cc"># 2. keep going WHILE this is True</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="cf">print</span>(i)    <span class="cc"># 3. code that repeats</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">i</span> = i + <span class="cn">1</span>  <span class="cc"># 4. MUST update i — or runs forever!</span>
+    </div>
+  </div>
+
+  <div class="annotation warn">
+    <span class="ann-icon">⚠️</span>
+    <div><strong>The danger — infinite loop!</strong> If you forget step 4, the condition stays True forever. Program freezes. Press the red STOP button in Thonny.</div>
+  </div>
+
+  <div class="annotation teacher">
+    <span class="ann-icon">👨‍🏫</span>
+    <div><strong>Discussion:</strong> "What's a real-life example of something that needs a while loop?" (Brushing teeth WHILE dirty, queueing WHILE not at the front, scrolling WHILE more content.)</div>
+  </div>
+
+  <div class="challenge-box" style="border-color:var(--teal)">
+    <h4 style="color:var(--teal)">YOUR TURN — Trace the loop step by step</h4>
+    <p class="challenge-question">Fill in the trace table. What does count look like each round?</p>
+    <div class="code-challenge">count = 1
+while count < 5:
+    print(count)
+    count = count + 1</div>
+    <table class="trace-table">
+      <thead><tr><th>Round</th><th>count starts at</th><th>count &lt; 5?</th><th>prints</th><th>count after</th></tr></thead>
+      <tbody>
+        <tr><td><span class="static">1</span></td>
+          <td><input type="text" id="tr1-1" placeholder="?"></td>
+          <td><input type="text" id="tr1-2" placeholder="?"></td>
+          <td><input type="text" id="tr1-3" placeholder="?"></td>
+          <td><input type="text" id="tr1-4" placeholder="?"></td></tr>
+        <tr><td><span class="static">2</span></td>
+          <td><input type="text" id="tr2-1" placeholder="?"></td>
+          <td><input type="text" id="tr2-2" placeholder="?"></td>
+          <td><input type="text" id="tr2-3" placeholder="?"></td>
+          <td><input type="text" id="tr2-4" placeholder="?"></td></tr>
+        <tr><td><span class="static">3</span></td>
+          <td><input type="text" id="tr3-1" placeholder="?"></td>
+          <td><input type="text" id="tr3-2" placeholder="?"></td>
+          <td><input type="text" id="tr3-3" placeholder="?"></td>
+          <td><input type="text" id="tr3-4" placeholder="?"></td></tr>
+        <tr><td><span class="static">4</span></td>
+          <td><input type="text" id="tr4-1" placeholder="?"></td>
+          <td><input type="text" id="tr4-2" placeholder="?"></td>
+          <td><input type="text" id="tr4-3" placeholder="?"></td>
+          <td><input type="text" id="tr4-4" placeholder="?"></td></tr>
+        <tr><td><span class="static">5</span></td>
+          <td><input type="text" id="tr5-1" placeholder="?"></td>
+          <td><input type="text" id="tr5-2" placeholder="?"></td>
+          <td><span class="static" style="color:var(--red)">loop stops</span></td>
+          <td><span class="static">—</span></td></tr>
+      </tbody>
+    </table>
+    <button class="check-btn" onclick="checkTrace()" style="margin-top:0.8rem;background:var(--teal)">Check My Trace</button>
+    <div class="feedback-box" id="fb-trace"></div>
+  </div>
+
+  <div class="broken-code">
+    <h4>BROKEN CODE — Why is this loop dangerous?</h4>
+    <p style="font-size:0.92rem;margin-bottom:0.5rem">Why will this program freeze? What's missing?</p>
+    <div class="code-display">
+      <div class="code-body">
+        <span class="ck">i</span> = <span class="cn">1</span><br>
+        <span class="cdef">while</span> i &lt; <span class="cn">6</span>:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="cf">print</span>(i)<br>
+        <span style="color:#fca5a5"># i is never changed!</span>
+      </div>
+    </div>
+    <div class="answer-row" style="margin-top:0.8rem">
+      <textarea class="answer-input" id="ans-broken2" placeholder="Why is it dangerous? What line is missing?" rows="2"></textarea>
+      <button class="check-btn" onclick="checkBroken('ans-broken2','fb-broken2','missing i = i + 1 inside the loop — i never changes, so i < 6 is always True, infinite loop')">Check</button>
+    </div>
+    <div class="feedback-box" id="fb-broken2"></div>
+  </div>
+
+  <div class="section-nav">
+    <button class="nav-btn" onclick="prevSection()">← Back</button>
+    <span class="section-status">Section 3 of 5</span>
+    <button class="nav-btn primary" onclick="nextSection()">Next: break &amp; continue →</button>
+  </div>
+</section>
+
+<section id="section-4" class="lesson-section" data-section="4">
+  <div class="section-badge" style="background:rgba(249,115,22,0.1);color:var(--coral);border:1px solid var(--coral)">SECTION 4 · CONTROLLING LOOPS</div>
+  <h2 class="section-title">break &amp; continue</h2>
+  <p class="section-sub">Two special keywords that change how a loop runs.</p>
+
+  <div class="analogy">
+    <span class="analogy-icon">🚨</span>
+    <div class="analogy-text">
+      <strong>Two real-world examples</strong>
+      <code>break</code> is like a fire alarm in a cinema — everyone leaves, no more movie.<br>
+      <code>continue</code> is like skipping a song on your playlist — that one's skipped, music keeps playing.
+    </div>
+  </div>
+
+  <div class="concept-card" style="border-left:3px solid var(--red)">
+    <h3 style="color:var(--red)">break — STOP the whole loop</h3>
+    <p style="margin-bottom:0.8rem">As soon as break runs, the loop ends. Nothing else inside the loop runs — ever.</p>
+    <div class="code-display">
+      <div class="code-body" style="font-size:0.86rem">
+        <span class="ck">fruits</span> = [<span class="cs">"apple"</span>, <span class="cs">"banana"</span>, <span class="cs">"cherry"</span>]<br>
+        <span class="cdef">for</span> x <span class="cdef">in</span> fruits:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="cf">print</span>(x)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="cdef">if</span> x == <span class="cs">"banana"</span>:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cdef">break</span><br>
+        <span class="cc"># Output: apple, banana  (cherry NEVER reached)</span>
+      </div>
+    </div>
+    <div class="annotation warn" style="margin-top:0.8rem">
+      <span class="ann-icon">🎯</span>
+      <div><strong>Tricky:</strong> print(x) runs BEFORE the if check — so banana IS printed, THEN the loop stops.</div>
+    </div>
+  </div>
+
+  <div class="concept-card" style="border-left:3px solid var(--coral)">
+    <h3 style="color:var(--coral)">continue — SKIP this one round</h3>
+    <p style="margin-bottom:0.8rem">continue jumps to the NEXT iteration. The loop carries on — only this round is skipped.</p>
+    <div class="code-display">
+      <div class="code-body" style="font-size:0.86rem">
+        <span class="ck">fruits</span> = [<span class="cs">"apple"</span>, <span class="cs">"banana"</span>, <span class="cs">"cherry"</span>]<br>
+        <span class="cdef">for</span> x <span class="cdef">in</span> fruits:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="cdef">if</span> x == <span class="cs">"banana"</span>:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cdef">continue</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="cf">print</span>(x)<br>
+        <span class="cc"># Output: apple, cherry  (banana SKIPPED)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="annotation teacher">
+    <span class="ann-icon">👨‍🏫</span>
+    <div><strong>Class poll:</strong> "If I changed continue to break in the second example, what would print?" (Just "apple" — break stops the entire loop when banana is reached.)</div>
+  </div>
+
+  <div class="challenge-box" style="border-color:var(--coral)">
+    <h4 style="color:var(--coral)">YOUR TURN — Predict the output</h4>
+    <p class="challenge-question">Which numbers print, and which are skipped?</p>
+    <div class="code-challenge">for x in range(6):
+    if x == 3:
+        continue
+    print(x)</div>
+
+    <div class="think-timer" id="tt-cont1">
+      <span class="timer-icon">⏱️</span>
+      <span class="timer-text">Think first. Answer box in:</span>
+      <span class="timer-count" id="tc-cont1">10</span>
+      <button class="timer-skip" onclick="skipTimer('cont1')">Skip</button>
+    </div>
+
+    <div class="answer-zone" id="az-cont1">
+      <div class="answer-row">
+        <textarea class="answer-input" id="ans-cont1" placeholder="Which numbers print? Which is skipped?" rows="3"></textarea>
+        <button class="check-btn" onclick="checkWithAI('ans-cont1','fb-cont1','for x in range(6):\n    if x == 3:\n        continue\n    print(x)','0\n1\n2\n4\n5')" style="background:var(--coral)">Check</button>
+      </div>
+      <div class="feedback-box" id="fb-cont1"></div>
+    </div>
+  </div>
+
+  <div class="broken-code">
+    <h4>BROKEN CODE — Which keyword should this use?</h4>
+    <p style="font-size:0.92rem;margin-bottom:0.5rem">This should print numbers 1 to 10 EXCEPT 5. But it only prints 1, 2, 3, 4. Why?</p>
+    <div class="code-display">
+      <div class="code-body" style="font-size:0.86rem">
+        <span class="cdef">for</span> n <span class="cdef">in</span> <span class="cf">range</span>(<span class="cn">1</span>, <span class="cn">11</span>):<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="cdef">if</span> n == <span class="cn">5</span>:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#fca5a5"><span class="cdef">break</span></span>  <span class="cc"># wrong keyword!</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="cf">print</span>(n)
+      </div>
+    </div>
+    <div class="answer-row" style="margin-top:0.8rem">
+      <textarea class="answer-input" id="ans-broken3" placeholder="Which keyword fixes it?" rows="2"></textarea>
+      <button class="check-btn" onclick="checkBroken('ans-broken3','fb-broken3','change break to continue — break stops the whole loop, continue skips just that one')">Check</button>
+    </div>
+    <div class="feedback-box" id="fb-broken3"></div>
+  </div>
+
+  <div class="section-nav">
+    <button class="nav-btn" onclick="prevSection()">← Back</button>
+    <span class="section-status">Section 4 of 5</span>
+    <button class="nav-btn primary" onclick="nextSection()">Next: Accumulators →</button>
+  </div>
+</section>
+
+<section id="section-5" class="lesson-section" data-section="5">
+  <div class="section-badge" style="background:rgba(251,191,36,0.1);color:var(--yellow);border:1px solid var(--yellow)">SECTION 5 · ACCUMULATORS</div>
+  <h2 class="section-title">Adding Up With Loops</h2>
+  <p class="section-sub">The most important difference in Python loops: <code>+=</code> adds. <code>=</code> replaces.</p>
+
+  <div class="analogy">
+    <span class="analogy-icon">🐷</span>
+    <div class="analogy-text">
+      <strong>Think of a piggy bank</strong>
+      <code>total += 5</code> means "add 5 coins to whatever's already inside."<br>
+      <code>total = 5</code> means "empty the piggy bank and put exactly 5 coins in." Very different!
+    </div>
+  </div>
+
+  <div class="concept-grid">
+    <div class="concept-card" style="border-left:3px solid var(--green)">
+      <h3 style="color:var(--green)">total += n  (running total)</h3>
+      <div class="code-display" style="margin-top:0.5rem">
+        <div class="code-body" style="font-size:0.85rem">
+          <span class="ck">total</span> = <span class="cn">0</span><br>
+          <span class="cdef">for</span> n <span class="cdef">in</span> <span class="cf">range</span>(<span class="cn">0</span>, <span class="cn">4</span>):<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">total</span> += n<br>
+          <span class="cf">print</span>(total)  <span class="cc"># 6</span>
+        </div>
+      </div>
+      <p style="font-size:0.85rem;margin-top:0.5rem">Adds 0+1+2+3 = 6. Total grows each round.</p>
+    </div>
+    <div class="concept-card" style="border-left:3px solid var(--coral)">
+      <h3 style="color:var(--coral)">total = n  (replace each time)</h3>
+      <div class="code-display" style="margin-top:0.5rem">
+        <div class="code-body" style="font-size:0.85rem">
+          <span class="ck">total</span> = <span class="cn">0</span><br>
+          <span class="cdef">for</span> n <span class="cdef">in</span> <span class="cf">range</span>(<span class="cn">0</span>, <span class="cn">4</span>):<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">total</span> = n<br>
+          <span class="cf">print</span>(total)  <span class="cc"># 3</span>
+        </div>
+      </div>
+      <p style="font-size:0.85rem;margin-top:0.5rem">Each round throws away total. Final is 3.</p>
+    </div>
+  </div>
+
+  <div class="annotation warn">
+    <span class="ann-icon">🔑</span>
+    <div><strong>This is the most common loop mistake.</strong> Students mean to add up but type <code>=</code> instead of <code>+=</code>. Their answer comes out wrong and they can't figure out why.</div>
+  </div>
+
+  <div class="annotation teacher">
+    <span class="ann-icon">👨‍🏫</span>
+    <div><strong>Demo idea:</strong> Hold up a cup. "Each round, += means I ADD coins. = means I EMPTY it and put new coins in. Which one builds up a total?"</div>
+  </div>
+
+  <div class="challenge-box">
+    <h4>YOUR TURN — The big test</h4>
+    <p class="challenge-question">What does this print? Watch out — print is INSIDE the loop this time.</p>
+    <div class="code-challenge">total = 0
+for n in range(1, 5):
+    total += n
+    print(total)</div>
+
+    <div class="think-timer" id="tt-acc1">
+      <span class="timer-icon">⏱️</span>
+      <span class="timer-text">Trace on paper first. Answer box in:</span>
+      <span class="timer-count" id="tc-acc1">10</span>
+      <button class="timer-skip" onclick="skipTimer('acc1')">Skip</button>
+    </div>
+
+    <div class="answer-zone" id="az-acc1">
+      <div class="answer-row">
+        <textarea class="answer-input" id="ans-acc1" placeholder="4 outputs — one per line..." rows="4"></textarea>
+        <button class="check-btn" onclick="checkWithAI('ans-acc1','fb-acc1','total = 0\nfor n in range(1, 5):\n    total += n\n    print(total)','1\n3\n6\n10')">Check</button>
+      </div>
+      <div class="feedback-box" id="fb-acc1"></div>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;text-align:center">
+    <button onclick="showFinalScore()" style="background:var(--green);color:#000;border:none;padding:16px 48px;border-radius:12px;font-weight:700;font-size:1.1rem;cursor:pointer;font-family:var(--sans);box-shadow:0 8px 30px rgba(16,185,129,0.3)">
+      🏆 Show My Final Score
+    </button>
+  </div>
+
+  <div id="final-score-card" style="display:none;margin-top:2rem;background:var(--card);border:2px solid var(--yellow);border-radius:16px;padding:2.5rem;text-align:center;box-shadow:0 0 60px rgba(251,191,36,0.2)">
+    <div style="font-family:var(--display);font-size:2rem;color:var(--yellow);margin-bottom:0.5rem">🏆 Final Result</div>
+    <div style="font-family:var(--mono);font-size:3.5rem;color:var(--green);font-weight:700" id="final-score-num">0</div>
+    <div style="color:var(--dim);margin-top:0.3rem">total points</div>
+    <div id="final-level" style="margin-top:1rem;padding:8px 20px;display:inline-block;border-radius:999px;font-weight:700"></div>
+    <div id="final-msg" style="margin-top:1.5rem;font-size:1.05rem;line-height:1.6"></div>
+    <button onclick="confetti()" style="margin-top:1.5rem;background:var(--violet);color:white;border:none;padding:12px 32px;border-radius:10px;font-weight:700;cursor:pointer;font-size:1rem;font-family:var(--sans)">🎉 Celebrate Again!</button>
+  </div>
+
+  <div class="section-nav">
+    <button class="nav-btn" onclick="prevSection()">← Back</button>
+    <span class="section-status">Section 5 of 5 — Lesson complete</span>
+    <button class="nav-btn" onclick="goToSection(0)">↻ Restart</button>
+  </div>
+</section>
+
+<footer>
+  <p>Python Explorer · Mr Rommel's Year 7 Digital Technologies</p>
+  <p style="margin-top:0.5rem;font-size:0.8rem">AI feedback powered by Claude · Add ?teacher=true to URL for discussion prompts</p>
+</footer>
+
+<script>
+const API_KEY = "YOUR_ANTHROPIC_API_KEY_HERE";
+let totalScore = 0;
+let answeredSet = new Set();
+let currentSection = 0;
+const TOTAL_SECTIONS = 6;
+
+if (new URLSearchParams(window.location.search).get('teacher') === 'true') {
+  document.body.classList.add('teacher-mode');
+}
+
+const LEVELS = [
+  { min:0,   name:"Beginner",    icon:"🌱", color:"#10b981" },
+  { min:30,  name:"Coder",       icon:"⚡", color:"#3b82f6" },
+  { min:70,  name:"Pythonista",  icon:"🚀", color:"#7c3aed" },
+  { min:120, name:"Code Wizard", icon:"🧙", color:"#fbbf24" },
+];
+let currentLevel = 0;
+
+function checkLevelUp() {
+  let newLevel = 0;
+  for (let i = LEVELS.length-1; i >= 0; i--) {
+    if (totalScore >= LEVELS[i].min) { newLevel = i; break; }
+  }
+  if (newLevel > currentLevel) {
+    currentLevel = newLevel;
+    showLevelUp();
+  }
+  updateLevelBadge();
+}
+function updateLevelBadge() {
+  const lv = LEVELS[currentLevel];
+  document.getElementById('level-icon').textContent = lv.icon;
+  document.getElementById('level-text').textContent = lv.name;
+  document.getElementById('level-text').style.color = lv.color;
+}
+function showLevelUp() {
+  const lv = LEVELS[currentLevel];
+  document.getElementById('lu-icon').textContent = lv.icon;
+  document.getElementById('lu-name').textContent = lv.name;
+  const subs = { "Beginner":"Just getting started!", "Coder":"Picking this up fast!", "Pythonista":"Real Python skills now!", "Code Wizard":"You've mastered it! 🧙" };
+  document.getElementById('lu-sub').textContent = subs[lv.name];
+  document.getElementById('level-up-modal').classList.add('show');
+  confetti();
+}
+function closeLevelUp() { document.getElementById('level-up-modal').classList.remove('show'); }
+
+function addScore(pts, id) {
+  if (answeredSet.has(id)) return;
+  answeredSet.add(id);
+  totalScore += pts;
+  document.getElementById('score-num').textContent = totalScore;
+  const flash = document.getElementById('score-flash');
+  flash.innerHTML = `<div class="score-pill">+${pts} pts! 🎯</div>`;
+  setTimeout(() => { flash.innerHTML = ''; }, 2000);
+  document.getElementById('progress-bar').style.width = Math.min(100, (totalScore / 150) * 100) + '%';
+  checkLevelUp();
+}
+
+function buildNavDots() {
+  const container = document.getElementById('nav-dots');
+  for (let i = 0; i < TOTAL_SECTIONS; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i===0?' current':'');
+    dot.onclick = () => goToSection(i);
+    container.appendChild(dot);
+  }
+}
+function goToSection(idx) {
+  if (idx < 0 || idx >= TOTAL_SECTIONS) return;
+  document.querySelectorAll('.lesson-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + idx).classList.add('active');
+  currentSection = idx;
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.classList.remove('current');
+    if (i === idx) d.classList.add('current');
+    if (i < idx) d.classList.add('done');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+  // start timers in the now-visible section
+  setTimeout(() => {
+    ['bool1','for1','cont1','acc1'].forEach(id => {
+      const timer = document.getElementById('tt-' + id);
+      if (timer && timer.offsetParent !== null && !activeTimers[id] && getComputedStyle(timer).display !== 'none') {
+        startTimer(id);
+      }
+    });
+  }, 200);
+}
+function nextSection() { if (currentSection < TOTAL_SECTIONS-1) goToSection(currentSection+1); }
+function prevSection() { if (currentSection > 0) goToSection(currentSection-1); }
+
+const activeTimers = {};
+function startTimer(id) {
+  let s = 10;
+  const countEl = document.getElementById('tc-' + id);
+  if (!countEl) return;
+  countEl.textContent = s;
+  activeTimers[id] = setInterval(() => {
+    s--;
+    countEl.textContent = s;
+    if (s <= 0) {
+      clearInterval(activeTimers[id]);
+      delete activeTimers[id];
+      revealAnswerZone(id);
+    }
+  }, 1000);
+}
+function skipTimer(id) {
+  if (activeTimers[id]) { clearInterval(activeTimers[id]); delete activeTimers[id]; }
+  revealAnswerZone(id);
+}
+function revealAnswerZone(id) {
+  const timer = document.getElementById('tt-' + id);
+  const zone = document.getElementById('az-' + id);
+  if (timer) timer.style.display = 'none';
+  if (zone) zone.classList.add('show');
+}
+
+async function checkWithAI(inputId, fbId, code, expected) {
+  const inputEl = document.getElementById(inputId);
+  const fbEl = document.getElementById(fbId);
+  const userAns = inputEl.value.trim();
+  if (!userAns) { alert("Type your answer first!"); return; }
+  const btn = inputEl.parentElement.querySelector('.check-btn');
+  if (btn) btn.disabled = true;
+  fbEl.className = 'feedback-box loading';
+  fbEl.style.display = 'block';
+  fbEl.innerHTML = '🤖 Checking your answer...';
+
+  const prompt = `You are a friendly Python teacher for a 12-year-old.
+Code:
+\`\`\`python
+${code}
+\`\`\`
+Correct output:
+${expected}
+Student's answer: "${userAns}"
+
+Respond in this EXACT format (3 sentences each MAX):
+RESULT: CORRECT or WRONG
+VERDICT: one short sentence
+EXPLAIN: 1-2 sentences explaining WHY, simply
+HINT: if wrong, one short hint. If correct, "Great work!"`;
+
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":API_KEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body: JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:300,messages:[{role:"user",content:prompt}]})
+    });
+    const data = await r.json();
+    const text = data.content[0].text;
+    const result = (text.match(/RESULT:\s*(CORRECT|WRONG)/i) || [])[1] || 'WRONG';
+    const verdict = (text.match(/VERDICT:\s*(.+?)(?=\nEXPLAIN:|$)/is) || [])[1] || '';
+    const explain = (text.match(/EXPLAIN:\s*(.+?)(?=\nHINT:|$)/is) || [])[1] || '';
+    const hint    = (text.match(/HINT:\s*(.+?)$/is) || [])[1] || '';
+    const isCorrect = result.toUpperCase() === 'CORRECT';
+    inputEl.classList.remove('correct','wrong');
+    inputEl.classList.add(isCorrect?'correct':'wrong');
+    fbEl.className = 'feedback-box ' + (isCorrect?'correct':'wrong');
+    fbEl.innerHTML = `<strong>${isCorrect?'✅ ':'❌ '}${verdict.trim()}</strong>
+      <div class="explain">${explain.trim()}</div>
+      ${!isCorrect && hint ? `<div class="explain" style="color:var(--yellow);margin-top:6px">💡 ${hint.trim()}</div>`:''}`;
+    if (isCorrect) { addScore(10, inputId); if (btn) btn.disabled = true; }
+    else { if (btn) btn.disabled = false; }
+  } catch (err) {
+    fbEl.className = 'feedback-box wrong';
+    fbEl.innerHTML = `<strong>⚠️ Couldn't reach AI.</strong><div class="explain">Check API key. Correct answer:<br><code style="font-family:var(--mono);color:var(--ct)">${expected.replace(/\n/g,'<br>')}</code></div>`;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function checkBroken(inputId, fbId, expectedFix) {
+  const inputEl = document.getElementById(inputId);
+  const fbEl = document.getElementById(fbId);
+  const userAns = inputEl.value.trim();
+  if (!userAns) { alert("Type your answer first!"); return; }
+  const btn = inputEl.parentElement.querySelector('.check-btn');
+  if (btn) btn.disabled = true;
+  fbEl.className = 'feedback-box loading';
+  fbEl.style.display = 'block';
+  fbEl.innerHTML = '🤖 Checking your fix...';
+
+  const prompt = `You are a friendly Python teacher for a 12-year-old.
+Correct fix: "${expectedFix}"
+Student's explanation: "${userAns}"
+
+Did the student identify the right problem and fix? They don't need exact wording — just the right idea.
+
+Respond in this EXACT format:
+RESULT: CORRECT or WRONG
+VERDICT: one short sentence
+EXPLAIN: 1-2 sentences explaining the fix simply
+HINT: if wrong, gentle nudge. If correct, "Well spotted!"`;
+
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":API_KEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body: JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:280,messages:[{role:"user",content:prompt}]})
+    });
+    const data = await r.json();
+    const text = data.content[0].text;
+    const result = (text.match(/RESULT:\s*(CORRECT|WRONG)/i) || [])[1] || 'WRONG';
+    const verdict = (text.match(/VERDICT:\s*(.+?)(?=\nEXPLAIN:|$)/is) || [])[1] || '';
+    const explain = (text.match(/EXPLAIN:\s*(.+?)(?=\nHINT:|$)/is) || [])[1] || '';
+    const hint    = (text.match(/HINT:\s*(.+?)$/is) || [])[1] || '';
+    const isCorrect = result.toUpperCase() === 'CORRECT';
+    inputEl.classList.remove('correct','wrong');
+    inputEl.classList.add(isCorrect?'correct':'wrong');
+    fbEl.className = 'feedback-box ' + (isCorrect?'correct':'wrong');
+    fbEl.innerHTML = `<strong>${isCorrect?'✅ ':'❌ '}${verdict.trim()}</strong>
+      <div class="explain">${explain.trim()}</div>
+      ${!isCorrect && hint ? `<div class="explain" style="color:var(--yellow);margin-top:6px">💡 ${hint.trim()}</div>`:''}`;
+    if (isCorrect) { addScore(10, inputId); if (btn) btn.disabled = true; }
+    else { if (btn) btn.disabled = false; }
+  } catch (err) {
+    fbEl.className = 'feedback-box wrong';
+    fbEl.innerHTML = `<strong>⚠️ Couldn't reach AI.</strong><div class="explain">Expected fix: ${expectedFix}</div>`;
+    if (btn) btn.disabled = false;
+  }
+}
+
+const typeValues = [
+  {v:'"Hello"', t:'str'}, {v:'42', t:'int'}, {v:'True', t:'bool'},
+  {v:'3.14', t:'float'},  {v:'"7"', t:'str'}, {v:'False', t:'bool'},
+  {v:'99', t:'int'},      {v:'"Python"', t:'str'}, {v:'0', t:'int'},
+  {v:'1.0', t:'float'},   {v:'"True"', t:'str'},   {v:'100', t:'int'},
+];
+let selectedChip = null;
+
+function buildTypeGame() {
+  const container = document.getElementById('type-chips');
+  if (!container) return;
+  const shuffled = [...typeValues].sort(() => Math.random() - 0.5);
+  shuffled.forEach((item, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'type-chip';
+    chip.textContent = item.v;
+    chip.dataset.value = item.v;
+    chip.dataset.type = item.t;
+    chip.onclick = () => selectChip(chip);
+    container.appendChild(chip);
+  });
+}
+function selectChip(chip) {
+  if (chip.classList.contains('placed')) return;
+  document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('selected'));
+  selectedChip = chip;
+  chip.classList.add('selected');
+}
+function placeToBucket(t) {
+  if (!selectedChip) return;
+  const items = document.getElementById(`bucket-${t}-items`);
+  const c = document.createElement('span');
+  c.className = 'placed-chip';
+  c.textContent = selectedChip.dataset.value;
+  c.dataset.correctType = selectedChip.dataset.type;
+  c.dataset.placedType = t;
+  items.appendChild(c);
+  selectedChip.classList.add('placed');
+  selectedChip.classList.remove('selected');
+  selectedChip = null;
+}
+function checkTypeGame() {
+  const chips = document.querySelectorAll('.type-bucket .placed-chip');
+  let correct = 0;
+  chips.forEach(c => {
+    c.classList.remove('ok','bad');
+    if (c.dataset.correctType === c.dataset.placedType) { c.classList.add('ok'); correct++; }
+    else c.classList.add('bad');
+  });
+  const r = document.getElementById('type-game-result');
+  if (chips.length < typeValues.length) {
+    r.innerHTML = `<span style="color:var(--coral)">Place all ${typeValues.length} values first! (${chips.length}/${typeValues.length})</span>`;
+    return;
+  }
+  if (correct === typeValues.length) {
+    r.innerHTML = `<span style="color:var(--green)">🎉 Perfect! All ${correct} correct.</span>`;
+    addScore(20, 'type-game');
+    confetti();
+  } else {
+    r.innerHTML = `<span style="color:var(--yellow)">${correct}/${typeValues.length} correct. Red items are wrong. Tip: anything in quotes is str!</span>`;
+  }
+}
+
+function checkTrace() {
+  const answers = [
+    {id:'tr1-1', a:'1'}, {id:'tr1-2', a:'True'}, {id:'tr1-3', a:'1'}, {id:'tr1-4', a:'2'},
+    {id:'tr2-1', a:'2'}, {id:'tr2-2', a:'True'}, {id:'tr2-3', a:'2'}, {id:'tr2-4', a:'3'},
+    {id:'tr3-1', a:'3'}, {id:'tr3-2', a:'True'}, {id:'tr3-3', a:'3'}, {id:'tr3-4', a:'4'},
+    {id:'tr4-1', a:'4'}, {id:'tr4-2', a:'True'}, {id:'tr4-3', a:'4'}, {id:'tr4-4', a:'5'},
+    {id:'tr5-1', a:'5'}, {id:'tr5-2', a:'False'},
+  ];
+  let correct = 0;
+  answers.forEach(({id, a}) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('correct','wrong');
+    if (el.value.trim().toLowerCase() === a.toLowerCase()) { el.classList.add('correct'); correct++; }
+    else el.classList.add('wrong');
+  });
+  const fb = document.getElementById('fb-trace');
+  fb.style.display = 'block';
+  if (correct === answers.length) {
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = `<strong>✅ Perfect trace! ${correct}/${answers.length} correct.</strong><div class="explain">When count reaches 5, the condition 5 &lt; 5 is False — loop stops.</div>`;
+    addScore(15, 'trace-table');
+  } else {
+    fb.className = 'feedback-box wrong';
+    fb.innerHTML = `<strong>❌ ${correct}/${answers.length} correct.</strong><div class="explain">Check red cells. count starts at 1, condition is count &lt; 5, count increases by 1 each round.</div>`;
+  }
+}
+
+let lvState = { round: 0, i: null, output: [], maxRounds: 5 };
+let lvAutoInterval = null;
+function resetLV() {
+  if (lvAutoInterval) { clearInterval(lvAutoInterval); lvAutoInterval = null; document.getElementById('lv-auto-btn').textContent = 'Auto play'; }
+  lvState = { round:0, i:null, output:[], maxRounds:5 };
+  document.getElementById('lv-i').textContent = '—';
+  document.getElementById('lv-round').textContent = '0 / 5';
+  document.getElementById('lv-output').innerHTML = '';
+  document.getElementById('lv-l1').classList.remove('active');
+  document.getElementById('lv-l2').classList.remove('active');
+}
+function stepLV() {
+  if (lvState.round >= lvState.maxRounds) { resetLV(); return; }
+  lvState.i = lvState.round;
+  lvState.round++;
+  document.getElementById('lv-i').textContent = lvState.i;
+  document.getElementById('lv-round').textContent = lvState.round + ' / 5';
+  document.getElementById('lv-l1').classList.add('active');
+  setTimeout(() => {
+    document.getElementById('lv-l1').classList.remove('active');
+    document.getElementById('lv-l2').classList.add('active');
+    lvState.output.push(lvState.i);
+    document.getElementById('lv-output').innerHTML = lvState.output.join('<br>');
+    setTimeout(() => document.getElementById('lv-l2').classList.remove('active'), 400);
+  }, 400);
+}
+function autoLV() {
+  const btn = document.getElementById('lv-auto-btn');
+  if (lvAutoInterval) {
+    clearInterval(lvAutoInterval); lvAutoInterval = null; btn.textContent = 'Auto play';
+  } else {
+    resetLV();
+    btn.textContent = '⏸ Pause';
+    lvAutoInterval = setInterval(() => {
+      if (lvState.round >= lvState.maxRounds) { clearInterval(lvAutoInterval); lvAutoInterval = null; btn.textContent = 'Auto play'; }
+      else stepLV();
+    }, 1200);
+  }
+}
+
+function confetti() {
+  const colors = ['#10b981','#3b82f6','#f97316','#fbbf24','#ec4899','#7c3aed'];
+  for (let i = 0; i < 100; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `left:${Math.random()*100}vw;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.6}s`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4500);
+  }
+}
+
+function showFinalScore() {
+  const card = document.getElementById('final-score-card');
+  card.style.display = 'block';
+  document.getElementById('final-score-num').textContent = totalScore;
+  const lv = LEVELS[currentLevel];
+  const lvDiv = document.getElementById('final-level');
+  lvDiv.textContent = lv.icon + ' ' + lv.name;
+  lvDiv.style.background = lv.color + '22';
+  lvDiv.style.color = lv.color;
+  lvDiv.style.border = '1px solid ' + lv.color;
+  const msgs = [
+    [120,"🧙 Code Wizard! You've mastered every concept. Outstanding!"],
+    [70, "🚀 Pythonista! You really understand Python loops."],
+    [30, "⚡ Coder! Solid effort. Try the questions you missed again."],
+    [0,  "🌱 Beginner. Keep going — review and try again."],
+  ];
+  const [,msg] = msgs.find(([min]) => totalScore >= min);
+  document.getElementById('final-msg').textContent = msg;
+  if (totalScore >= 70) confetti();
+  card.scrollIntoView({behavior:'smooth'});
+}
+
+buildNavDots();
+buildTypeGame();
+</script>
+</body>
+</html>
